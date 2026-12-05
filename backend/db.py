@@ -20,9 +20,10 @@ def db_path() -> Path:
 def connect(path: Path | None = None) -> sqlite3.Connection:
     p = path or db_path()
     p.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(p), check_same_thread=False)
+    conn = sqlite3.connect(str(p), check_same_thread=False, timeout=10.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 10000")
     return conn
 
 
@@ -92,6 +93,31 @@ CREATE TABLE IF NOT EXISTS aperture_picks (
   grade TEXT NOT NULL,
   sealed_density REAL NOT NULL,
   operator TEXT DEFAULT '',
+  created_at TEXT NOT NULL,
+  is_trial INTEGER NOT NULL DEFAULT 0,
+  trial_batch TEXT DEFAULT '',
+  trial_closed INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS trial_closures (
+  id INTEGER PRIMARY KEY,
+  closure_code TEXT NOT NULL UNIQUE,
+  pick_id INTEGER NOT NULL UNIQUE REFERENCES aperture_picks(id),
+  blank_id INTEGER NOT NULL REFERENCES cork_blanks(id),
+  verdict TEXT NOT NULL DEFAULT '合格',
+  closed_by TEXT DEFAULT '',
+  closed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS mass_batches (
+  id INTEGER PRIMARY KEY,
+  mass_code TEXT NOT NULL UNIQUE,
+  pick_id INTEGER NOT NULL UNIQUE REFERENCES aperture_picks(id),
+  blank_id INTEGER NOT NULL REFERENCES cork_blanks(id),
+  closure_id INTEGER NOT NULL UNIQUE REFERENCES trial_closures(id),
+  closure_code TEXT NOT NULL,
+  qualified INTEGER NOT NULL DEFAULT 1,
+  promoted_by TEXT DEFAULT '',
   created_at TEXT NOT NULL
 );
 
@@ -179,6 +205,18 @@ def _migrate_extras(conn: sqlite3.Connection) -> None:
     cols = {r[1] for r in conn.execute("PRAGMA table_info(cork_blanks)")}
     if "origin_year" not in cols:
         conn.execute("ALTER TABLE cork_blanks ADD COLUMN origin_year INTEGER DEFAULT 2024")
+    pick_cols = {r[1] for r in conn.execute("PRAGMA table_info(aperture_picks)")}
+    if "is_trial" not in pick_cols:
+        conn.execute("ALTER TABLE aperture_picks ADD COLUMN is_trial INTEGER NOT NULL DEFAULT 0")
+    if "trial_batch" not in pick_cols:
+        conn.execute("ALTER TABLE aperture_picks ADD COLUMN trial_batch TEXT DEFAULT ''")
+    if "trial_closed" not in pick_cols:
+        conn.execute("ALTER TABLE aperture_picks ADD COLUMN trial_closed INTEGER NOT NULL DEFAULT 0")
+    # 依赖新增列/新表的索引放在迁移之后，保证旧库平滑升级
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_aperture_trial ON aperture_picks(is_trial, trial_closed)"
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_mass_pick ON mass_batches(pick_id)")
 
 
 def apply_schema(conn: sqlite3.Connection) -> None:

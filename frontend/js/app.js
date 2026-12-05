@@ -73,8 +73,10 @@ createApp({
       <button class="nav-btn" :class="{active: tab==='blank'}" @click="setTab('blank')">冲坯登记</button>
       <button class="nav-btn" :class="{active: tab==='float'}" @click="setTab('float')">浮选封存</button>
       <button class="nav-btn" :class="{active: tab==='aperture'}" @click="setTab('aperture')">孔径检选</button>
+      <button class="nav-btn" :class="{active: tab==='trial'}" @click="setTab('trial')">孔径试检</button>
       <button class="nav-btn" :class="{active: tab==='steam'}" @click="setTab('steam')">蒸煮消毒</button>
       <button class="nav-btn" :class="{active: tab==='stack'}" @click="setTab('stack')">成品垛位</button>
+      <button class="nav-btn" :class="{active: tab==='yard'}" @click="setTab('yard')">成品仓大屏</button>
       <button class="nav-btn" :class="{active: tab==='ship'}" @click="setTab('ship')">出库扣粒</button>
       <button class="nav-btn" :class="{active: tab==='book'}" @click="setTab('book')">手册空桩</button>
       <button class="nav-btn" style="margin-top:auto" @click="logout">退出</button>
@@ -92,8 +94,10 @@ createApp({
       <ViewBlankDesk v-if="tab==='blank'" :can-write="canWrite" />
       <ViewFloatSeal v-if="tab==='float'" :can-write="canWrite" />
       <ViewApertureDesk v-if="tab==='aperture'" :can-write="canWrite" />
+      <ViewTrialDesk v-if="tab==='trial'" :can-write="canWrite" />
       <ViewSteamDesk v-if="tab==='steam'" :can-write="canWrite" />
       <ViewStackDesk v-if="tab==='stack'" :can-write="canWrite" :dash="dash" />
+      <ViewYardScreen v-if="tab==='yard'" :can-write="canWrite" />
       <ViewShipDesk v-if="tab==='ship'" :can-write="canWrite" />
       <ViewHandbookPanel v-if="tab==='book'" />
     </main>
@@ -103,8 +107,10 @@ createApp({
   .component("ViewBlankDesk", ViewBlankDesk)
   .component("ViewFloatSeal", ViewFloatSeal)
   .component("ViewApertureDesk", ViewApertureDesk)
+  .component("ViewTrialDesk", ViewTrialDesk)
   .component("ViewSteamDesk", ViewSteamDesk)
   .component("ViewStackDesk", ViewStackDesk)
+  .component("ViewYardScreen", ViewYardScreen)
   .component("ViewShipDesk", ViewShipDesk)
   .component("ViewHandbookPanel", ViewHandbookPanel)
   .mount("#app");

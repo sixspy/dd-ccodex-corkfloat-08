@@ -39,6 +39,16 @@ const CorkApi = {
   pickFormal(id) { return this.json(`/api/aperture/picks/${id}/formal`, { method: 'POST' }); },
   steamOpen(body) { return this.json('/api/steam/batches', { method: 'POST', body: JSON.stringify(body) }); },
   steamClose(id) { return this.json(`/api/steam/batches/${id}/close`, { method: 'POST' }); },
+  trialOpen(body) { return this.json('/api/aperture/trial', { method: 'POST', body: JSON.stringify(body) }); },
+  trialClose(pickId, verdict) {
+    return this.json('/api/aperture/trial/close', {
+      method: 'POST',
+      body: JSON.stringify({ pick_id: pickId, verdict: verdict || '合格' }),
+    });
+  },
+  massPromote(body) { return this.json('/api/mass/promote', { method: 'POST', body: JSON.stringify(body) }); },
+  massBatches() { return this.json('/api/mass/batches'); },
+  yardMass() { return this.json('/api/yard/mass'); },
   stacks() { return this.json('/api/stacks'); },
   stackPlace(body) { return this.json('/api/stacks', { method: 'POST', body: JSON.stringify(body) }); },
   ship(body) { return this.json('/api/ship/orders', { method: 'POST', body: JSON.stringify(body) }); },

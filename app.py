@@ -17,6 +17,7 @@ from backend import (
     density_stub,
     float_seal_flow,
     identity,
+    mass_flow,
     mutex,
     optic_stub,
     reports_svc,
@@ -301,6 +302,84 @@ def api_list_picks(
 ):
     _user(authorization, x_token)
     return {"ok": True, "items": aperture_flow.list_picks(conn(), blank_id)}
+
+
+class TrialOpenBody(BaseModel):
+    pick_code: str
+    blank_id: int
+    target_mm: float
+    measured_mm: float
+    ovality_pct: float
+    trial_batch: str
+
+
+@app.post("/api/aperture/trial")
+def api_trial_open(
+    body: TrialOpenBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    u = _user(authorization, x_token, write=True)
+    item = aperture_flow.create_trial_pick(
+        conn(),
+        pick_code=body.pick_code,
+        blank_id=body.blank_id,
+        target_mm=body.target_mm,
+        measured_mm=body.measured_mm,
+        ovality_pct=body.ovality_pct,
+        operator=u["username"],
+        trial_batch=body.trial_batch,
+    )
+    return {"ok": True, "item": item}
+
+
+class TrialCloseBody(BaseModel):
+    pick_id: int
+    verdict: str = "合格"
+
+
+@app.post("/api/aperture/trial/close")
+def api_trial_close(
+    body: TrialCloseBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    u = _user(authorization, x_token, write=True)
+    item = aperture_flow.close_trial(conn(), body.pick_id, u["username"], verdict=body.verdict)
+    return {"ok": True, "item": item}
+
+
+class MassPromoteBody(BaseModel):
+    pick_id: int
+    mass_code: str
+
+
+@app.post("/api/mass/promote")
+def api_mass_promote(
+    body: MassPromoteBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    u = _user(authorization, x_token, write=True)
+    item = mass_flow.promote_mass(
+        conn(),
+        pick_id=body.pick_id,
+        mass_code=body.mass_code,
+        operator=u["username"],
+    )
+    return {"ok": True, "item": item}
+
+
+@app.get("/api/mass/batches")
+def api_mass_list(authorization: str | None = Header(None), x_token: str | None = Header(None)):
+    _user(authorization, x_token)
+    return {"ok": True, "items": mass_flow.list_mass(conn())}
+
+
+@app.get("/api/yard/mass")
+def api_yard_mass(authorization: str | None = Header(None), x_token: str | None = Header(None)):
+    _user(authorization, x_token)
+    return {"ok": True, "items": mass_flow.yard_mass_view(conn())}
 
 
 class SteamOpen(BaseModel):

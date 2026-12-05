@@ -64,3 +64,12 @@ table.data td { padding:.4rem .45rem;border-bottom:1px solid #eee3d0; }
 .tone-37 { border-left-color: hsl(261, 38%, 46%); }
 .tone-38 { border-left-color: hsl(264, 38%, 50%); }
 .tone-39 { border-left-color: hsl(267, 38%, 54%); }
+
+/* corkfloat-08 试检/量产状态灯：绿灯只由物化合格行驱动 */
+.lamp { display:inline-block; padding:.16rem .55rem; border-radius:999px; font-size:.75rem; font-weight:600; white-space:nowrap; }
+.lamp-green { background:#d8f3e3; color:#136b42; border:1px solid #6fcf97; }
+.lamp-amber { background:#fdeecd; color:#9a6a12; border:1px solid #e6c177; }
+.lamp-red { background:#fbe0de; color:#a3332b; border:1px solid #e0938c; }
+.badge.mass-green { background:#d8f3e3; color:#136b42; }
+.badge.no-sale { background:#f3e1df; color:#a3332b; }
+.badge.trial-open { background:#fdeecd; color:#9a6a12; }
